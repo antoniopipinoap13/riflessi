@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Test dei Riflessi ⚡ Quanto sei veloce?</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+    <style>
+        /* Ottimizzazione touch mobile-first: zero selezioni accidentali e zero ritardi */
+        * {
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        html, body {
+            height: 100%;
+            overflow: hidden;
+            touch-action: manipulation;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #F5F7FA;
+            color: #0F172A;
+        }
+
+        .font-display {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        /* Sfondo chiaro perla con sfumature pastello morbide stile Apple */
+        .apple-pearl-bg {
+            background-color: #F5F7FA;
+            background-image: 
+                radial-gradient(circle at 12% 8%, rgba(219, 234, 254, 0.75) 0%, transparent 45%),
+                radial-gradient(circle at 88% 14%, rgba(237, 233, 254, 0.7) 0%, transparent 45%),
+                radial-gradient(circle at 50% 95%, rgba(209, 250, 229, 0.55) 0%, transparent 50%);
+        }
+
+        /* Card Bento bianca con ombre soffuse */
+        .bento-card {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(226, 232, 240, 0.9);
+            box-shadow: 0 8px 24px -6px rgba(15, 23, 42, 0.05), 0 2px 6px -1px rgba(15, 23, 42, 0.03);
+        }
+
+        /* Stati cromatici dell'Arena Principale (Light Mode Premium) */
+        .arena-idle {
+            background: linear-gradient(145deg, #FFFFFF 0%, #F0F6FF 55%, #EEF2FF 100%);
+            border: 1.5px solid rgba(191, 219, 254, 0.95);
+            box-shadow: 0 20px 40px -12px rgba(37, 99, 235, 0.12), 0 4px 12px -2px rgba(15, 23, 42, 0.04);
+        }
+
+        .arena-waiting {
+            background: linear-gradient(145deg, #FF9E44 0%, #F97316 55%, #FB7185 100%);
+            border: 1.5px solid rgba(254, 215, 170, 0.8);
+            box-shadow: 0 22px 45px -10px rgba(249, 115, 22, 0.35);
+        }
+
+        .arena-ready {
+            background: linear-gradient(145deg, #34D399 0%, #10B981 50%, #059669 100%);
+            border: 2px solid #A7F3D0;
+            box-shadow: 0 24px 50px -10px rgba(16, 185, 129, 0.45);
+        }
+
+        .arena-early {
+            background: linear-gradient(145deg, #FCA5A5 0%, #EF4444 60%, #DC2626 100%);
+            border: 1.5px solid #FECACA;
+            box-shadow: 0 22px 45px -10px rgba(239, 68, 68, 0.35);
+        }
+
+        .arena-result {
+            background: #FFFFFF;
+            border: 1.5px solid rgba(226, 232, 240, 1);
+            box-shadow: 0 20px 45px -12px rgba(15, 23, 42, 0.08), 0 4px 12px -2px rgba(15, 23, 42, 0.03);
+        }
+
+        /* Animazioni fluide */
+        @keyframes softFloat {
+            0%, 100% { transform: translateY(0px) scale(1); }
+            50% { transform: translateY(-4px) scale(1.03); }
+        }
+        .animate-float {
+            animation: softFloat 2.4s ease-in-out infinite;
+        }
+
+        @keyframes pulseRipple {
+            0%, 100% { transform: scale(1); opacity: 0.95; }
+            50% { transform: scale(1.07); opacity: 1; }
+        }
+        .animate-pulse-warm {
+            animation: pulseRipple 1.15s ease-in-out infinite;
+        }
+
+        @keyframes popReveal {
+            0% { transform: scale(0.92); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popReveal 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes gentleShake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-7px); }
+            40% { transform: translateX(7px); }
+            60% { transform: translateX(-5px); }
+            80% { transform: translateX(5px); }
+        }
+        .animate-shake {
+            animation: gentleShake 0.34s ease-in-out;
+        }
+    </style>
+</head>
+<body class="apple-pearl-bg flex flex-col justify-between h-[100dvh] w-full max-w-md mx-auto px-4 py-3.5">
+
+    <!-- HEADER PULITO STILE APPLE -->
+    <header class="flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-md shadow-blue-500/20 text-white">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
+                    <path fill-rule="evenodd" d="M14.615 1.595a.75.75 0 01.359.852L12.982 9.75h7.268a.75.75 0 01.548 1.262l-10.5 11.25a.75.75 0 01-1.272-.71l1.992-7.302H3.75a.75.75 0 01-.548-1.262l10.5-11.25a.75.75 0 01.913-.143z" clip-rule="evenodd" />
+                </svg>
+            </div>
+            <div>
+                <h1 class="font-display text-base sm:text-lg font-extrabold tracking-tight text-slate-900 leading-tight">
+                    Test dei Riflessi
+                </h1>
+                <p class="text-xs text-slate-500 font-medium leading-none mt-0.5">Quanto sei veloce?</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <!-- Pulsante Audio -->
+            <button id="soundToggleBtn" aria-label="Attiva o disattiva audio" class="bento-card px-3 py-2 rounded-2xl text-xs font-semibold text-slate-700 hover:bg-white active:scale-95 transition flex items-center gap-1.5 cursor-pointer">
+                <span id="soundIcon">🔊</span>
+                <span id="soundText">Audio</span>
+            </button>
+            <!-- Pulsante Reset Serie -->
+            <button id="resetStatsBtn" aria-label="Azzera serie tentativi" class="bento-card p-2.5 rounded-2xl text-slate-500 hover:text-slate-900 hover:bg-white active:scale-95 transition cursor-pointer" title="Azzera ultimi 5 tentativi">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- BENTO GRID STATISTICHE: Record & Media 5 Tentativi -->
+    <section class="grid grid-cols-2 gap-3 my-3 shrink-0">
+        <!-- Card Record Personale -->
+        <div class="bento-card rounded-3xl px-4 py-3 flex items-center justify-between">
+            <div>
+                <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">Record</span>
+                <span id="bestScoreDisplay" class="font-display text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">-- ms</span>
+            </div>
+            <div class="w-9 h-9 rounded-2xl bg-amber-50 border border-amber-200/70 flex items-center justify-center text-lg">
+                🏆
+            </div>
+        </div>
+
+        <!-- Card Media Ultimi 5 -->
+        <div class="bento-card rounded-3xl px-4 py-3 flex flex-col justify-center">
+            <div class="flex items-center justify-between">
+                <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Media (5)</span>
+                <span id="avgScoreDisplay" class="font-display text-lg sm:text-xl font-extrabold text-indigo-600 tracking-tight">-- ms</span>
+            </div>
+            <!-- Indicatori ultimi 5 tentativi -->
+            <div id="roundDots" class="flex items-center gap-1.5 mt-2">
+                <span class="h-1.5 flex-1 rounded-full bg-slate-200 transition-all"></span>
+                <span class="h-1.5 flex-1 rounded-full bg-slate-200 transition-all"></span>
+                <span class="h-1.5 flex-1 rounded-full bg-slate-200 transition-all"></span>
+                <span class="h-1.5 flex-1 rounded-full bg-slate-200 transition-all"></span>
+                <span class="h-1.5 flex-1 rounded-full bg-slate-200 transition-all"></span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ARENA PRINCIPALE INTERATTIVA -->
+    <main id="touchArena" role="button" tabindex="0" aria-label="Area del test dei riflessi" class="arena-idle relative flex-1 w-full rounded-[32px] flex flex-col items-center justify-center p-6 text-center cursor-pointer transition-all duration-150 overflow-hidden">
+
+        <!-- 1. STATO INIZIALE (IDLE) -->
+        <div id="viewIdle" class="flex flex-col items-center justify-center max-w-xs">
+            <div class="w-20 h-20 rounded-[26px] bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center mb-5 shadow-xl shadow-blue-500/25 animate-float text-white">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10" viewBox="0 0 24 24" fill="currentColor">
+                    <path fill-rule="evenodd" d="M14.615 1.595a.75.75 0 01.359.852L12.982 9.75h7.268a.75.75 0 01.548 1.262l-10.5 11.25a.75.75 0 01-1.272-.71l1.992-7.302H3.75a.75.75 0 01-.548-1.262l10.5-11.25a.75.75 0 01.913-.143z" clip-rule="evenodd" />
+                </svg>
+            </div>
+            <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-2">
+                Pronto alla sfida?
+            </h2>
+            <p class="text-sm sm:text-base text-slate-500 font-medium leading-relaxed mb-6">
+                Quando lo schermo diventa <span class="text-emerald-600 font-bold">verde</span>, tocca più veloce che puoi.
+            </p>
+            <div class="px-6 py-3 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-display text-sm font-bold tracking-wide shadow-lg shadow-blue-600/25">
+                Inizia il Test
+            </div>
+        </div>
+
+        <!-- 2. STATO ATTESA (WAITING - Ambra/Corallo Caldo) -->
+        <div id="viewWaiting" class="hidden flex-col items-center justify-center text-white">
+            <div class="w-20 h-20 rounded-full bg-white/20 backdrop-blur-sm border border-white/40 flex items-center justify-center mb-5 animate-pulse-warm">
+                <span class="text-4xl">⏳</span>
+            </div>
+            <h2 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight drop-shadow-sm">
+                Aspetta il verde...
+            </h2>
+            <p class="text-sm sm:text-base text-white/90 font-medium mt-2">
+                Tieniti pronto, non toccare ancora!
+            </p>
+        </div>
+
+        <!-- 3. STATO SCATTO (READY - Verde Smeraldo Brillante) -->
+        <div id="viewReady" class="hidden flex-col items-center justify-center text-white">
+            <div class="w-24 h-24 rounded-full bg-white text-emerald-600 flex items-center justify-center mb-4 shadow-2xl">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12" viewBox="0 0 24 24" fill="currentColor">
+                    <path fill-rule="evenodd" d="M14.615 1.595a.75.75 0 01.359.852L12.982 9.75h7.268a.75.75 0 01.548 1.262l-10.5 11.25a.75.75 0 01-1.272-.71l1.992-7.302H3.75a.75.75 0 01-.548-1.262l10.5-11.25a.75.75 0 01.913-.143z" clip-rule="evenodd" />
+                </svg>
+            </div>
+            <h2 class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight uppercase drop-shadow-sm">
+                TOCCA ORA!
+            </h2>
+            <p class="text-sm text-emerald-50 font-semibold mt-1.5">
+                Subito! Tocca lo schermo!
+            </p>
+        </div>
+
+        <!-- 4. STATO ERRORE (EARLY - Rosso Corallo Chiaro) -->
+        <div id="viewEarly" class="hidden flex-col items-center justify-center text-white max-w-xs">
+            <div class="w-20 h-20 rounded-full bg-white/20 backdrop-blur-sm border border-white/40 flex items-center justify-center mb-4">
+                <span class="text-4xl">✋</span>
+            </div>
+            <h2 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight">
+                Troppo presto!
+            </h2>
+            <p class="text-sm sm:text-base text-white/90 font-medium mt-1.5">
+                Hai toccato prima che diventasse verde.
+            </p>
+            <div class="mt-6 px-5 py-2.5 rounded-2xl bg-white text-red-600 font-display text-xs sm:text-sm font-bold shadow-md">
+                Tocca per riprovare ↻
+            </div>
+        </div>
+
+        <!-- 5. STATO RISULTATO (RESULT - Card Bianca Pulita con Confronto Media Mondiale) -->
+        <div id="viewResult" class="hidden flex-col items-center justify-between w-full h-full max-w-sm py-1">
+            <!-- Top: Badge Nuovo Record + Grado Ottenuto -->
+            <div class="flex flex-col items-center">
+                <div id="newRecordBadge" class="hidden mb-2 px-3 py-1 rounded-full bg-amber-100 border border-amber-300 text-amber-800 text-[11px] font-bold tracking-wide flex items-center gap-1">
+                    <span>✨</span>
+                    <span>Nuovo Record Personale!</span>
+                </div>
+
+                <!-- Pillola Grado -->
+                <div id="rankBadge" class="px-3.5 py-1.5 rounded-full border text-xs sm:text-sm font-bold flex items-center gap-1.5">
+                    <span id="rankIcon">⚡</span>
+                    <span id="rankTitle">Pro Player</span>
+                </div>
+            </div>
+
+            <!-- Centro: Tempo in Millisecondi Grande -->
+            <div class="my-1">
+                <div class="flex items-baseline justify-center gap-1">
+                    <span id="resultMsText" class="font-display text-5xl sm:text-6xl font-extrabold text-slate-900 tracking-tight">
+                        184
+                    </span>
+                    <span class="font-display text-xl sm:text-2xl font-bold text-slate-400">ms</span>
+                </div>
+                <p id="rankSubtitle" class="text-xs sm:text-sm text-slate-500 font-medium mt-1 px-2">
+                    Riflessi fulminei! Più veloce del 90% degli utenti.
+                </p>
+            </div>
+
+            <!-- Barra Grafica di Confronto con la Media Mondiale (250 ms) -->
+            <div class="w-full bg-slate-50 border border-slate-200/80 rounded-2xl p-3 text-left">
+                <div class="flex items-center justify-between text-[11px] font-semibold mb-1.5">
+                    <span class="text-slate-500">Confronto media mondiale</span>
+                    <span id="comparisonDiffText" class="text-emerald-600 font-bold">-66 ms più veloce</span>
+                </div>
+                <!-- Traccia barra (da 100ms a 450ms) -->
+                <div class="relative w-full h-2.5 bg-slate-200/80 rounded-full overflow-visible">
+                    <!-- Barra colorata progresso -->
+                    <div id="comparisonBarFill" class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-blue-500 transition-all duration-500" style="width: 35%;"></div>
+                    <!-- Tacca Media Mondiale (250ms = ~43% su scala 100-450ms) -->
+                    <div class="absolute top-1/2 -translate-y-1/2 w-0.5 h-4 bg-slate-800 rounded-full" style="left: 43%;" title="Media mondiale: 250 ms"></div>
+                </div>
+                <div class="flex items-center justify-between text-[10px] text-slate-400 font-medium mt-1.5">
+                    <span>100 ms (Pro)</span>
+                    <span class="text-slate-600 font-semibold">Media: 250 ms</span>
+                    <span>450 ms</span>
+                </div>
+            </div>
+
+            <!-- Cronologia Mini degli ultimi 5 tentativi + Invito a continuare -->
+            <div class="w-full flex flex-col items-center gap-2.5 mt-1">
+                <div id="historyPills" class="flex items-center justify-center gap-1.5 flex-wrap">
+                    <!-- Popolato dinamicamente via JS -->
+                </div>
+
+                <div class="w-full py-2.5 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 font-display text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5">
+                    <span>Tocca qui per riprovare</span>
+                    <span>↻</span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- FOOTER: Pulsante Virale "SFIDA UN AMICO" -->
+    <footer class="mt-3 shrink-0">
+        <button id="shareChallengeBtn" class="w-full py-3.5 px-5 rounded-2xl bg-slate-900 hover:bg-slate-800 active:scale-[0.98] transition shadow-lg shadow-slate-900/15 text-white flex items-center justify-center gap-2 cursor-pointer">
+            <span class="text-base">🚀</span>
+            <span class="font-display text-sm sm:text-base font-bold tracking-wide uppercase">
+                SFIDA UN AMICO
+            </span>
+        </button>
+    </footer>
+
+    <!-- TOAST NOTIFICA ELEGANTE (Sostituisce alert()) -->
+    <div id="toastBanner" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 w-[88%] max-w-sm px-4 py-3 rounded-2xl bg-slate-900/95 backdrop-blur-md text-white text-center text-xs sm:text-sm font-semibold shadow-xl opacity-0 pointer-events-none transition-all duration-200 -translate-y-2">
+        Messaggio copiato! Incollalo su WhatsApp o TikTok
+    </div>
+
+    <script>
+        /**
+         * Test dei Riflessi - Quanto sei veloce? (Light Mode Apple / Bento Edition)
+         * Misurazione precisa al millisecondo con performance.now(), sintesi sonora leggera Web Audio API
+         * e confronto grafico rispetto alla media mondiale (250 ms).
+         */
+        (function () {
+            // Elementi DOM
+            const arena = document.getElementById('touchArena');
+            const viewIdle = document.getElementById('viewIdle');
+            const viewWaiting = document.getElementById('viewWaiting');
+            const viewReady = document.getElementById('viewReady');
+            const viewEarly = document.getElementById('viewEarly');
+            const viewResult = document.getElementById('viewResult');
+
+            const bestScoreDisplay = document.getElementById('bestScoreDisplay');
+            const avgScoreDisplay = document.getElementById('avgScoreDisplay');
+            const roundDotsContainer = document.getElementById('roundDots');
+
+            const resultMsText = document.getElementById('resultMsText');
+            const newRecordBadge = document.getElementById('newRecordBadge');
+            const rankBadge = document.getElementById('rankBadge');
+            const rankIcon = document.getElementById('rankIcon');
+            const rankTitle = document.getElementById('rankTitle');
+            const rankSubtitle = document.getElementById('rankSubtitle');
+
+            const comparisonDiffText = document.getElementById('comparisonDiffText');
+            const comparisonBarFill = document.getElementById('comparisonBarFill');
+            const historyPills = document.getElementById('historyPills');
+
+            const soundToggleBtn = document.getElementById('soundToggleBtn');
+            const soundIcon = document.getElementById('soundIcon');
+            const soundText = document.getElementById('soundText');
+            const resetStatsBtn = document.getElementById('resetStatsBtn');
+            const shareChallengeBtn = document.getElementById('shareChallengeBtn');
+            const toastBanner = document.getElementById('toastBanner');
+
+            // Costanti e Stato
+            const STORAGE_KEY_BEST = 'riflessi_apple_best_ms_v1';
+            const WORLD_AVG_MS = 250;
+            const STATES = {
+                IDLE: 'IDLE',
+                WAITING: 'WAITING',
+                READY: 'READY',
+                EARLY: 'EARLY',
+                RESULT: 'RESULT'
+            };
+
+            let currentState = STATES.IDLE;
+            let greenTimeoutId = null;
+            let greenStartTime = 0;
+            let lastResultMs = null;
+            let lastRankObj = null;
+            let recentAttempts = [];
+            let bestRecordMs = loadBestRecord();
+            let isSoundOn = true;
+            let audioCtx = null;
+
+            // --- PERSISTENZA RECORD IN LOCALSTORAGE ---
+            function loadBestRecord() {
+                try {
+                    const saved = localStorage.getItem(STORAGE_KEY_BEST);
+                    const parsed = saved ? parseInt(saved, 10) : null;
+                    return (parsed && !isNaN(parsed) && parsed > 0) ? parsed : null;
+                } catch (e) {
+                    return null;
+                }
+            }
+
+            function saveBestRecord(ms) {
+                try {
+                    localStorage.setItem(STORAGE_KEY_BEST, String(ms));
+                } catch (e) {
+                    // Ignora in navigazione privata
+                }
+            }
+
+            // --- EFFETTI SONORI LEGGERI (WEB AUDIO API) ---
+            function initAudio() {
+                if (!audioCtx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContextClass) {
+                        audioCtx = new AudioContextClass();
+                    }
+                }
+                if (audioCtx && audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+            }
+
+            function playSound(type) {
+                if (!isSoundOn) return;
+                try {
+                    initAudio();
+                    if (!audioCtx) return;
+
+                    const now = audioCtx.currentTime;
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+
+                    if (type === 'green') {
+                        // Nota pulita stile UI moderna quando scatta il verde
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(784, now);
+                        osc.frequency.exponentialRampToValueAtTime(1046.5, now + 0.07);
+                        gain.gain.setValueAtTime(0.16, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+                        osc.start(now);
+                        osc.stop(now + 0.14);
+                    } else if (type === 'early') {
+                        // Tono morbido di avviso falsa partenza
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(190, now);
+                        osc.frequency.linearRampToValueAtTime(140, now + 0.2);
+                        gain.gain.setValueAtTime(0.18, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+                        osc.start(now);
+                        osc.stop(now + 0.24);
+                    } else if (type === 'record') {
+                        // Accordo ascendente leggero per nuovo record
+                        const notes = [523.25, 659.25, 1046.5];
+                        notes.forEach((freq, i) => {
+                            const o = audioCtx.createOscillator();
+                            const g = audioCtx.createGain();
+                            o.type = 'sine';
+                            o.frequency.setValueAtTime(freq, now + i * 0.06);
+                            g.gain.setValueAtTime(0.14, now + i * 0.06);
+                            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.22);
+                            o.connect(g);
+                            g.connect(audioCtx.destination);
+                            o.start(now + i * 0.06);
+                            o.stop(now + i * 0.06 + 0.24);
+                        });
+                    } else if (type === 'tap') {
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(520, now);
+                        gain.gain.setValueAtTime(0.1, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+                        osc.start(now);
+                        osc.stop(now + 0.06);
+                    }
+                } catch (e) {
+                    // Fallback silenzioso
+                }
+            }
+
+            // --- CALCOLO GRADO E STILE BADGE ---
+            function getViralRank(ms) {
+                if (ms < 165) {
+                    return {
+                        title: 'Riflessi Disumani',
+                        icon: '👽',
+                        subtitle: 'Livello sovrumano! Sei più veloce del 99% delle persone.',
+                        badgeClasses: 'bg-amber-50 border-amber-300 text-amber-800',
+                        barClasses: 'from-amber-400 to-orange-500'
+                    };
+                } else if (ms <= 205) {
+                    return {
+                        title: 'Pro Player',
+                        icon: '⚡',
+                        subtitle: 'Riflessi da vero gamer competitivo!',
+                        badgeClasses: 'bg-blue-50 border-blue-200 text-blue-700',
+                        barClasses: 'from-blue-500 to-indigo-600'
+                    };
+                } else if (ms <= 245) {
+                    return {
+                        title: 'Veloce',
+                        icon: '🔥',
+                        subtitle: 'Ottimo tempo! Sei sopra la media mondiale.',
+                        badgeClasses: 'bg-emerald-50 border-emerald-200 text-emerald-700',
+                        barClasses: 'from-emerald-400 to-teal-500'
+                    };
+                } else if (ms <= 300) {
+                    return {
+                        title: 'Nella Media',
+                        icon: '😎',
+                        subtitle: 'Buon risultato, riprova per scendere sotto i 210 ms!',
+                        badgeClasses: 'bg-indigo-50 border-indigo-200 text-indigo-700',
+                        barClasses: 'from-indigo-400 to-blue-500'
+                    };
+                } else {
+                    return {
+                        title: 'Lumaca',
+                        icon: '🐌',
+                        subtitle: 'Un po’ lento stavolta! Concentrati e riprova.',
+                        badgeClasses: 'bg-rose-50 border-rose-200 text-rose-700',
+                        barClasses: 'from-rose-400 to-orange-400'
+                    };
+                }
+            }
+
+            // --- AGGIORNAMENTO CONFRONTO CON MEDIA MONDIALE (250 ms) ---
+            function updateWorldComparison(ms, rank) {
+                const diff = WORLD_AVG_MS - ms;
+                if (diff > 0) {
+                    comparisonDiffText.textContent = `${diff} ms più veloce della media`;
+                    comparisonDiffText.className = 'text-emerald-600 font-bold';
+                } else if (diff === 0) {
+                    comparisonDiffText.textContent = 'Esattamente nella media';
+                    comparisonDiffText.className = 'text-blue-600 font-bold';
+                } else {
+                    comparisonDiffText.textContent = `${Math.abs(diff)} ms più lento della media`;
+                    comparisonDiffText.className = 'text-rose-500 font-bold';
+                }
+
+                // Calcolo posizione sulla barra (100ms = 12%, 450ms = 96%)
+                const clampedMs = Math.max(100, Math.min(450, ms));
+                const percentage = Math.round(((clampedMs - 100) / (450 - 100)) * 84 + 12);
+                comparisonBarFill.style.width = `${percentage}%`;
+                comparisonBarFill.className = `h-full rounded-full bg-gradient-to-r ${rank.barClasses} transition-all duration-500`;
+            }
+
+            // --- AGGIORNAMENTO STATISTICHE BENTO & PILLOLE CRONOLOGIA ---
+            function updateStatsUI() {
+                bestScoreDisplay.textContent = bestRecordMs !== null ? `${bestRecordMs} ms` : '-- ms';
+
+                if (recentAttempts.length > 0) {
+                    const sum = recentAttempts.reduce((acc, val) => acc + val, 0);
+                    const avg = Math.round(sum / recentAttempts.length);
+                    avgScoreDisplay.textContent = `${avg} ms`;
+                } else {
+                    avgScoreDisplay.textContent = '-- ms';
+                }
+
+                // Pallini progresso serie 5 tentativi
+                const dots = roundDotsContainer.children;
+                for (let i = 0; i < dots.length; i++) {
+                    if (i < recentAttempts.length) {
+                        dots[i].className = 'h-1.5 flex-1 rounded-full bg-indigo-500 transition-all';
+                    } else {
+                        dots[i].className = 'h-1.5 flex-1 rounded-full bg-slate-200 transition-all';
+                    }
+                }
+
+                // Pillole cronologia ultimi 5 tentativi nella card risultato
+                historyPills.innerHTML = '';
+                recentAttempts.forEach((msVal, index) => {
+                    const isLatest = index === recentAttempts.length - 1;
+                    const pill = document.createElement('span');
+                    pill.textContent = `${msVal} ms`;
+                    pill.className = isLatest
+                        ? 'px-2.5 py-0.5 rounded-full bg-slate-900 text-white text-[11px] font-bold'
+                        : 'px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[11px] font-semibold';
+                    historyPills.appendChild(pill);
+                });
+            }
+
+            // --- GESTIONE CAMBIO DI STATO DELL'ARENA ---
+            function setArenaState(newState) {
+                currentState = newState;
+
+                viewIdle.classList.add('hidden');
+                viewIdle.classList.remove('flex');
+                viewWaiting.classList.add('hidden');
+                viewWaiting.classList.remove('flex');
+                viewReady.classList.add('hidden');
+                viewReady.classList.remove('flex');
+                viewEarly.classList.add('hidden');
+                viewEarly.classList.remove('flex');
+                viewResult.classList.add('hidden');
+                viewResult.classList.remove('flex');
+
+                arena.classList.remove('arena-idle', 'arena-waiting', 'arena-ready', 'arena-early', 'arena-result', 'animate-shake');
+
+                if (newState === STATES.IDLE) {
+                    arena.classList.add('arena-idle');
+                    viewIdle.classList.remove('hidden');
+                    viewIdle.classList.add('flex');
+                } else if (newState === STATES.WAITING) {
+                    arena.classList.add('arena-waiting');
+                    viewWaiting.classList.remove('hidden');
+                    viewWaiting.classList.add('flex');
+                } else if (newState === STATES.READY) {
+                    arena.classList.add('arena-ready');
+                    viewReady.classList.remove('hidden');
+                    viewReady.classList.add('flex');
+                } else if (newState === STATES.EARLY) {
+                    arena.classList.add('arena-early', 'animate-shake');
+                    viewEarly.classList.remove('hidden');
+                    viewEarly.classList.add('flex');
+                } else if (newState === STATES.RESULT) {
+                    arena.classList.add('arena-result');
+                    viewResult.classList.remove('hidden');
+                    viewResult.classList.add('flex', 'animate-pop');
+                }
+            }
+
+            // --- AVVIO ROUND ---
+            function startRound() {
+                if (greenTimeoutId) {
+                    clearTimeout(greenTimeoutId);
+                    greenTimeoutId = null;
+                }
+
+                initAudio();
+                setArenaState(STATES.WAITING);
+
+                // Ritardo imprevedibile tra 1.5s e 4.4s
+                const randomDelayMs = Math.floor(Math.random() * 2900) + 1500;
+
+                greenTimeoutId = setTimeout(() => {
+                    greenStartTime = performance.now();
+                    setArenaState(STATES.READY);
+                    playSound('green');
+                    if (navigator.vibrate) {
+                        navigator.vibrate(20);
+                    }
+                }, randomDelayMs);
+            }
+
+            // --- GESTIONE PRESSIONE ISTANTANEA (pointerdown senza delay di 300ms) ---
+            function handleArenaPress(e) {
+                if (e && e.cancelable) {
+                    e.preventDefault();
+                }
+
+                if (currentState === STATES.IDLE || currentState === STATES.EARLY || currentState === STATES.RESULT) {
+                    startRound();
+                    return;
+                }
+
+                if (currentState === STATES.WAITING) {
+                    if (greenTimeoutId) {
+                        clearTimeout(greenTimeoutId);
+                        greenTimeoutId = null;
+                    }
+                    playSound('early');
+                    if (navigator.vibrate) {
+                        navigator.vibrate([50, 35, 50]);
+                    }
+                    setArenaState(STATES.EARLY);
+                    return;
+                }
+
+                if (currentState === STATES.READY) {
+                    const now = performance.now();
+                    const reactionMs = Math.max(1, Math.round(now - greenStartTime));
+                    lastResultMs = reactionMs;
+
+                    recentAttempts.push(reactionMs);
+                    if (recentAttempts.length > 5) {
+                        recentAttempts.shift();
+                    }
+
+                    let isNewBest = false;
+                    if (bestRecordMs === null || reactionMs < bestRecordMs) {
+                        bestRecordMs = reactionMs;
+                        saveBestRecord(reactionMs);
+                        isNewBest = true;
+                    }
+
+                    const rank = getViralRank(reactionMs);
+                    lastRankObj = rank;
+
+                    resultMsText.textContent = reactionMs;
+                    rankIcon.textContent = rank.icon;
+                    rankTitle.textContent = rank.title;
+                    rankSubtitle.textContent = rank.subtitle;
+                    rankBadge.className = `px-3.5 py-1.5 rounded-full border text-xs sm:text-sm font-bold flex items-center gap-1.5 ${rank.badgeClasses}`;
+
+                    updateWorldComparison(reactionMs, rank);
+
+                    if (isNewBest) {
+                        newRecordBadge.classList.remove('hidden');
+                        playSound('record');
+                        if (navigator.vibrate) {
+                            navigator.vibrate([25, 25, 60]);
+                        }
+                    } else {
+                        newRecordBadge.classList.add('hidden');
+                        playSound('tap');
+                        if (navigator.vibrate) {
+                            navigator.vibrate(15);
+                        }
+                    }
+
+                    updateStatsUI();
+                    setArenaState(STATES.RESULT);
+                }
+            }
+
+            // Listener pointerdown per risposta istantanea su iPhone, Android e Desktop
+            arena.addEventListener('pointerdown', handleArenaPress);
+
+            // Supporto barra spaziatrice su tastiera
+            document.addEventListener('keydown', (e) => {
+                if (e.code === 'Space') {
+                    e.preventDefault();
+                    handleArenaPress();
+                }
+            });
+
+            // --- TOGGLE AUDIO ---
+            soundToggleBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                isSoundOn = !isSoundOn;
+                if (isSoundOn) {
+                    soundIcon.textContent = '🔊';
+                    soundText.textContent = 'Audio';
+                    soundToggleBtn.classList.replace('text-slate-400', 'text-slate-700');
+                    playSound('tap');
+                    showToast('Audio attivato');
+                } else {
+                    soundIcon.textContent = '🔇';
+                    soundText.textContent = 'Muto';
+                    soundToggleBtn.classList.replace('text-slate-700', 'text-slate-400');
+                    showToast('Audio disattivato');
+                }
+            });
+
+            // --- RESET SERIE 5 TENTATIVI ---
+            resetStatsBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (greenTimeoutId) {
+                    clearTimeout(greenTimeoutId);
+                    greenTimeoutId = null;
+                }
+                recentAttempts = [];
+                lastResultMs = null;
+                lastRankObj = null;
+                updateStatsUI();
+                setArenaState(STATES.IDLE);
+                showToast('Ultimi 5 tentativi azzerati');
+            });
+
+            // --- PULSANTE VIRALE: SFIDA UN AMICO ---
+            shareChallengeBtn.addEventListener('click', async (e) => {
+                e.stopPropagation();
+
+                const pageUrl = window.location.href;
+                let challengeMessage = '';
+
+                if (lastResultMs !== null && lastRankObj !== null) {
+                    challengeMessage = `⚡ Ho fatto ${lastResultMs} ms (${lastRankObj.title}) al Test dei Riflessi! Riesci a battermi? 👇 ${pageUrl}`;
+                } else if (bestRecordMs !== null) {
+                    const bestRank = getViralRank(bestRecordMs);
+                    challengeMessage = `⚡ Il mio record è ${bestRecordMs} ms (${bestRank.title}) al Test dei Riflessi! Riesci a battermi? 👇 ${pageUrl}`;
+                } else {
+                    challengeMessage = `⚡ Quanto sei veloce davvero? Fai il Test dei Riflessi e dimostra il tuo grado! 👇 ${pageUrl}`;
+                }
+
+                copyTextFallback(challengeMessage);
+
+                if (navigator.share) {
+                    try {
+                        await navigator.share({
+                            title: 'Test dei Riflessi ⚡ Quanto sei veloce?',
+                            text: challengeMessage
+                        });
+                    } catch (err) {
+                        // L'utente ha chiuso il pannello di condivisione; il testo resta copiato
+                    }
+                }
+            });
+
+            function copyTextFallback(text) {
+                const tempTextarea = document.createElement('textarea');
+                tempTextarea.value = text;
+                tempTextarea.style.position = 'fixed';
+                tempTextarea.style.opacity = '0';
+                document.body.appendChild(tempTextarea);
+                tempTextarea.focus();
+                tempTextarea.select();
+                try {
+                    document.execCommand('copy');
+                    showToast('Messaggio copiato! Incollalo su WhatsApp o TikTok');
+                } catch (err) {
+                    showToast('Copia il link in alto per sfidare i tuoi amici!');
+                }
+                document.body.removeChild(tempTextarea);
+            }
+
+            // --- TOAST NOTIFICA ---
+            let toastTimer = null;
+            function showToast(message) {
+                toastBanner.textContent = message;
+                toastBanner.classList.remove('opacity-0', '-translate-y-2');
+                toastBanner.classList.add('opacity-100', 'translate-y-0');
+
+                if (toastTimer) clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    toastBanner.classList.remove('opacity-100', 'translate-y-0');
+                    toastBanner.classList.add('opacity-0', '-translate-y-2');
+                }, 2500);
+            }
+
+            // Avvio iniziale UI
+            updateStatsUI();
+        })();
+    </script>
+</body>
+</html>
